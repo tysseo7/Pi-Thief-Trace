@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "C:\Users\tseo\Desktop\pi\trace\v3.04.py", line 1227, in <module>
+    Run_getstolen_name( Nled , odir)
+  File "C:\Users\tseo\Desktop\pi\trace\v3.04.py", line 243, in Run_getstolen_name
+    time.sleep(5)
+KeyboardInterrupt

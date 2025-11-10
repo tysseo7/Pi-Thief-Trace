@@ -1,0 +1,122 @@
+
+
+有指向性のグラフをPythonの辞書で次のように定義します
+dg = {
+    'n1': 'out':['n2', 'n3'],
+    'n2': 'out':['n5', 'n6', 'gg'],
+    'n3': 'out':['n1'],
+    'n4': 'out':['n8', 'n9']
+}
+
+指定したノードがゴールノードにたどり着くかどうかを調べるためのコードを教えて
+
+
+指定したノードがゴールノードにたどり着くかどうかを調べるためのコードを、Pythonの辞書を使用して定義された有向グラフに基づいて提供します。以下は、深さ優先探索（DFS）を使用して経路を探索するコードです。
+
+```python
+def find_path(dg, start, goal):
+    # スタートノードからゴールノードへの経路を見つける
+    stack = [(start, [start])]
+    
+    while stack:
+        (node, path) = stack.pop()
+        
+        for next_node in dg.get(node, {}).get('out', []):
+            if next_node in path:
+                continue
+            if next_node == goal:
+                return path + [next_node]
+            else:
+                stack.append((next_node, path + [next_node]))
+    
+    return None
+
+# グラフの定義
+dg = {
+    'n1': {'out': ['n2', 'n3']},
+    'n2': {'out': ['n5', 'n6', 'gg']},
+    'n3': {'out': ['n1']},
+    'n4': {'out': ['n8', 'n9']}
+}
+
+# 経路の探索
+start_node = 'n1'
+goal_node = 'gg'
+path = find_path(dg, start_node, goal_node)
+
+if path:
+    print(f"Path found: {' -> '.join(path)}")
+else:
+    print("No path found.")
+```
+
+このコードの動作手順は以下の通りです：
+
+1. `find_path`関数は、スタートノードからゴールノードへの経路を探索します。
+2. スタックを使用して深さ優先探索（DFS）を行い、現在のノードとそのノードまでの経路を追跡します。
+3. 各ノードについて、そのノードから出るすべての隣接ノード（'out'に定義されているノード）をチェックし、すでに経路に含まれていないかを確認します。
+4. ゴールノードに到達した場合は経路を返し、見つからない場合は`None`を返します。
+
+この例では、`n1`から`gg`への経路が存在するかどうかを確認し、経路が見つかればその経路を表示します。
+
+
+
+指向性を無視した場合のパス検索（つまり無向グラフとして扱う場合）のコードを提供します。この場合、ノード間の双方向の接続を考慮する必要があります。以下は、幅優先探索（BFS）を使用して経路を探索するコードです。
+
+```python
+from collections import deque
+
+def find_path_undirected(dg, start, goal):
+    # スタートノードからゴールノードへの経路を見つける（無向グラフ）
+    queue = deque([(start, [start])])
+    visited = set()
+    
+    while queue:
+        node, path = queue.popleft()
+        visited.add(node)
+        
+        for next_node in dg.get(node, {}).get('out', []):
+            if next_node not in visited:
+                if next_node == goal:
+                    return path + [next_node]
+                queue.append((next_node, path + [next_node]))
+                visited.add(next_node)
+        
+        # 無向グラフのため、逆方向のエッジも考慮する
+        for n in dg:
+            if node in dg[n].get('out', []) and n not in visited:
+                if n == goal:
+                    return path + [n]
+                queue.append((n, path + [n]))
+                visited.add(n)
+    
+    return None
+
+# グラフの定義
+dg = {
+    'n1': {'out': ['n2', 'n3']},
+    'n2': {'out': ['n5', 'n6', 'gg']},
+    'n3': {'out': ['n1']},
+    'n4': {'out': ['n8', 'n9']}
+}
+
+# 経路の探索
+start_node = 'n1'
+goal_node = 'gg'
+path = find_path_undirected(dg, start_node, goal_node)
+
+if path:
+    print(f"Path found: {' -> '.join(path)}")
+else:
+    print("No path found.")
+```
+
+このコードの動作手順は以下の通りです：
+
+1. `find_path_undirected`関数は、スタートノードからゴールノードへの経路を探索します（無向グラフとして扱います）。
+2. キューを使用して幅優先探索（BFS）を行い、現在のノードとそのノードまでの経路を追跡します。
+3. 各ノードについて、そのノードから出るすべての隣接ノード（'out'に定義されているノード）をチェックし、すでに訪問したことがあるかどうかを確認します。
+4. ゴールノードに到達した場合は経路を返し、見つからない場合は`None`を返します。
+5. 無向グラフとして扱うため、逆方向のエッジも考慮します。
+
+この例では、`n1`から`gg`への経路が存在するかどうかを確認し、経路が見つかればその経路を表示します。
